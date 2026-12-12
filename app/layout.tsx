@@ -35,7 +35,8 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable}`}
+      // The site is dark only; rendering the class keeps it dark without JavaScript.
+      className={`dark ${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable}`}
       data-phase="loading"
       suppressHydrationWarning
     >
