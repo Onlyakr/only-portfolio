@@ -5,9 +5,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 
-import Header from "@/components/header";
-import Footer from "@/components/footer";
-import BackgroundGrid from "@/components/background-grid";
+import Stage from "@/components/stage";
 import { ChatProvider, ChatWidget } from "@/components/chat-widget";
 
 const geistSans = Geist({ subsets: ["latin"], variable: "--font-geist-sans" });
@@ -32,26 +30,18 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable}`}
+      data-phase="loading"
       suppressHydrationWarning
     >
       <body className="min-h-svh antialiased">
         <ThemeProvider
           attribute="class"
-          defaultTheme="system"
-          enableSystem
+          forcedTheme="dark"
           disableTransitionOnChange
         >
           <ChatProvider>
-            <BackgroundGrid />
-            {/* Clips the full-bleed rules; overflow on <body> does not reach the viewport here. */}
-            <div className="overflow-x-clip">
-              {/* The bordered column is the frame every section rule attaches to. */}
-              <div className="bg-background mx-auto flex min-h-svh w-[calc(100%-2rem)] max-w-3xl flex-col border-x">
-                <Header />
-                <main className="flex-1">{children}</main>
-                <Footer />
-              </div>
-            </div>
+            <Stage />
+            <main className="relative">{children}</main>
             <ChatWidget />
           </ChatProvider>
           <Toaster />
