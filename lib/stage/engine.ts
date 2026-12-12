@@ -124,16 +124,17 @@ const readColor = (token: string, scale = 1) => {
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export const createStage = (container: HTMLElement, options: StageOptions) => {
-  let renderer: WebGLRenderer;
-  try {
-    renderer = new WebGLRenderer({
-      antialias: false,
-      powerPreference: "high-performance",
-    });
-  } catch (error) {
-    options.onFail(error);
+  // Probe first: three logs an error of its own when it cannot get a context.
+  const canvas = document.createElement("canvas");
+  const context = canvas.getContext("webgl2", {
+    antialias: false,
+    powerPreference: "high-performance",
+  });
+  if (!context) {
+    options.onFail(new Error("WebGL2 is unavailable"));
     return { dispose() {} };
   }
+  const renderer = new WebGLRenderer({ canvas, context });
 
   let disposed = false;
   let stop = () => {};
