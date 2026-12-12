@@ -7,7 +7,6 @@ import { Toaster } from "@/components/ui/sonner";
 
 import Chrome from "@/components/chrome";
 import Stage from "@/components/stage";
-import { ChatProvider, ChatWidget } from "@/components/chat-widget";
 
 const geistSans = Geist({ subsets: ["latin"], variable: "--font-geist-sans" });
 const geistMono = Geist_Mono({
@@ -50,12 +49,9 @@ export default function RootLayout({
           forcedTheme="dark"
           disableTransitionOnChange
         >
-          <ChatProvider>
-            <Stage />
-            <main className="relative z-10">{children}</main>
-            <Chrome />
-            <ChatWidget />
-          </ChatProvider>
+          <Stage />
+          <main className="relative z-10">{children}</main>
+          <Chrome />
           <Toaster />
         </ThemeProvider>
       </body>

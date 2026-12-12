@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { DOT_COUNT, RING } from "@/lib/stage/constants";
+import { RING } from "@/lib/stage/constants";
 import { cn } from "@/lib/utils";
 
 type Loader =
@@ -112,11 +112,8 @@ const Stage = () => {
               />
             ))}
           </svg>
-          <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[60%] font-mono text-[34px] tracking-[0.02em] tabular-nums">
+          <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 font-mono text-[34px] tracking-[0.02em] tabular-nums">
             {String(percent).padStart(3, "0")}
-          </span>
-          <span className="absolute top-1/2 left-1/2 -translate-x-1/2 translate-y-[26px] font-mono text-[11px] tracking-[0.12em] uppercase opacity-50">
-            {DOT_COUNT.toLocaleString("en-US")} dots
           </span>
         </div>
       )}

@@ -1,5 +1,3 @@
-import { ArrowDown } from "lucide-react";
-
 import type { Chapter } from "@/lib/chapters";
 import { intro } from "@/lib/data";
 
@@ -16,27 +14,15 @@ const Intro = ({ chapter }: { chapter: Chapter }) => (
         Full-stack developer
       </p>
     </div>
-    {/* Below 700px the collapsed chat widget fills the bottom 80px, so the
-        hint sits above it rather than at the reference's 60px. The bust's
-        shoulders pass behind it, so it carries its own backdrop. */}
-    <div
+    {/* The bust's shoulders pass behind the hint, so it carries its own backdrop. */}
+    <p
       data-reveal
-      className="absolute inset-x-0 bottom-[22px] flex justify-center [--reveal-delay:0.5s] max-[700px]:bottom-[104px]"
+      className="absolute inset-x-0 bottom-[22px] flex justify-center [--reveal-delay:0.5s] max-[700px]:bottom-[60px]"
     >
-      <div className="bg-background/70 text-foreground/70 flex gap-6 rounded-full px-4 py-2 font-mono text-[11px] tracking-[0.12em] whitespace-nowrap uppercase backdrop-blur-sm">
-        <p>Move the light</p>
-        <a
-          href="#about"
-          className="hover:text-foreground focus-visible:text-foreground flex items-center gap-1.5 underline-offset-4 hover:underline focus-visible:underline"
-        >
-          Scroll
-          <ArrowDown
-            aria-hidden
-            className="animate-nudge size-3 motion-reduce:animate-none"
-          />
-        </a>
-      </div>
-    </div>
+      <span className="bg-background/70 text-foreground/70 rounded-full px-4 py-2 font-mono text-[11px] tracking-[0.12em] whitespace-nowrap uppercase backdrop-blur-sm">
+        Move the light
+      </span>
+    </p>
   </section>
 );
 export default Intro;
