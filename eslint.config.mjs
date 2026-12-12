@@ -6,14 +6,9 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   {
-    // Vendored React Bits components keep upstream code so `shadcn add` can update them.
-    // They sync settings into refs during render, which the React Compiler rules flag.
-    files: [
-      "components/ui/blur-text.tsx",
-      "components/ui/cursor-grid.tsx",
-      "components/ui/specular-button.tsx",
-      "components/ui/spotlight-card.tsx",
-    ],
+    // The vendored React Bits component keeps upstream code so `shadcn add` can update it.
+    // It syncs settings into refs during render, which the React Compiler rules flag.
+    files: ["components/ui/specular-button.tsx"],
     rules: {
       "react-hooks/refs": "off",
       "react-hooks/set-state-in-effect": "off",
