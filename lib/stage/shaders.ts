@@ -63,9 +63,9 @@ void main() {
   float r2 = hash(aRand * 91.7);
 
   // Head turn about the base of the neck; the shoulders follow at 25%.
-  float head = smoothstep(-1.3, -0.6, position.y);
+  float head = smoothstep(-0.6, -0.1, position.y);
   mat3 turn = rotY(uHead.x * (0.25 + 0.75 * head)) * rotX(uHead.y * head);
-  vec3 pivot = vec3(0.0, -1.0, 0.0);
+  vec3 pivot = vec3(0.0, -0.45, 0.0);
   vec3 home = turn * (position - pivot) + pivot;
   vec3 n = normalize(turn * normal);
   home += n * sin(uTime * 1.4 + aRand * 60.0) * 0.006;
