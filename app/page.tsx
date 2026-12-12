@@ -84,16 +84,15 @@ const Home = () => {
         </div>
       </section>
 
-      <Section index="01" title="Background" flush>
+      <Section title="Background" flush>
         <ProfileTabs />
       </Section>
 
-      <Section index="02" title="Skills" flush>
+      <Section title="Skills" flush>
         <SkillGrid />
       </Section>
 
       <Section
-        index="03"
         title="Featured projects"
         flush
         action={

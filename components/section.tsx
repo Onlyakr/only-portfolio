@@ -10,13 +10,11 @@ const Cross = ({ className }: { className: string }) => (
 );
 
 const Section = ({
-  index,
   title,
   action,
   flush = false,
   children,
 }: {
-  index?: string;
   title?: string;
   action?: React.ReactNode;
   flush?: boolean;
@@ -29,14 +27,7 @@ const Section = ({
 
       {title && (
         <div className="flex items-end justify-between gap-4 border-b px-6 py-5 md:px-10">
-          <div className="flex items-baseline gap-3">
-            {index && (
-              <span className="text-muted-foreground font-mono text-xs">
-                {index}
-              </span>
-            )}
-            <h2 className="text-2xl font-semibold tracking-tight">{title}</h2>
-          </div>
+          <h2 className="text-2xl font-semibold tracking-tight">{title}</h2>
           {action}
         </div>
       )}
