@@ -1,9 +1,7 @@
 import {
   BufferGeometry,
-  CatmullRomCurve3,
   Float32BufferAttribute,
   SplineCurve,
-  TubeGeometry,
   Vector2,
   Vector3,
 } from "three";
@@ -11,8 +9,82 @@ import { ParametricGeometry } from "three/addons/geometries/ParametricGeometry.j
 import { ImprovedNoise } from "three/addons/math/ImprovedNoise.js";
 
 // A placeholder bust of a young man with medium wavy hair, built from solid
-// parts. Units are roughly model units; loadBust fits the result exactly.
-// The face stays featureless: the likeness lives in the silhouette and hair.
+// parts. The face stays smooth: the likeness lives in the silhouette and hair.
+
+// --- Proportions. Every length is a multiple of H, the head's height from
+// chin to crown without hair, and the chin sits at y = 0. loadBust scales the
+// whole mesh to a fixed height, so the torso's length sets how large the head
+// appears on screen.
+
+const H = 1;
+
+const HEAD = { y: 0.5 * H, rx: 0.35 * H, ry: 0.5 * H, rz: 0.42 * H };
+// Smooth relief on the face, so the cursor light finds a face but no features.
+const FACE = { nose: 0.06 * H, brow: 0.018 * H, chin: 0.03 * H };
+
+// Outward depth of the hair over the skull.
+const HAIR = {
+  base: 0.025 * H,
+  crown: 0.075 * H,
+  sides: 0.1 * H,
+  ends: 0.1 * H,
+  back: 0.03 * H,
+  part: 0.02 * H,
+  // Curtain bangs stand off the forehead, so their cut edge draws a line.
+  bangs: 0.08 * H,
+  clumps: 0.045 * H,
+  strands: 0.032 * H,
+};
+
+const NECK = { z: -0.06 * H, rx: 0.19 * H, rz: 0.2 * H, top: 0.2 * H };
+
+// Front view half-width of the shoulders, from the base of the neck down past
+// the bottom edge of the view.
+const SHOULDER_PROFILE = [
+  [0.195, -0.12],
+  [0.22, -0.2],
+  [0.3, -0.27],
+  [0.45, -0.33],
+  [0.65, -0.38],
+  [0.85, -0.42],
+  [1.0, -0.46],
+  [1.12, -0.52],
+  [1.2, -0.6],
+  [1.25, -0.74],
+  [1.27, -1.0],
+  [1.27, -1.4],
+  [1.26, -1.95],
+] as const;
+const TORSO_Z = -0.05 * H;
+// Half-depth of the torso in front of and behind TORSO_Z, by height. Thin at
+// the collarbones, fuller over the chest and upper back.
+const TORSO_FRONT = [
+  [-2.2, 0.38],
+  [-0.9, 0.38],
+  [-0.55, 0.31],
+  [-0.34, 0.22],
+  [-0.2, 0.17],
+] as const;
+const TORSO_BACK = [
+  [-2.2, 0.4],
+  [-0.8, 0.4],
+  [-0.45, 0.33],
+  [-0.26, 0.24],
+  [-0.2, 0.2],
+] as const;
+
+// A short stand around the base of the neck, lower at the throat.
+const COLLAR = {
+  z: NECK.z,
+  rx: NECK.rx + 0.04 * H,
+  rz: NECK.rz + 0.04 * H,
+  gap: 0.6,
+  bottom: -0.4 * H,
+  front: -0.27 * H,
+  back: -0.17 * H,
+};
+
+// --- Helpers.
 
 // A solid piece of the bust: its outer surfaces, and a test for points inside
 // it. A surface triangle inside another part is hidden, so it gets dropped and
@@ -119,12 +191,37 @@ const sphereDirection = (u: number, v: number, out: Vector3) => {
 
 // --- Head: an ellipsoid whose lower half tapers into a jaw and chin.
 
-const HEAD = { y: 0.48, rx: 0.29, ry: 0.41, rz: 0.32 };
-
 const jaw = (sy: number) => smoothstep(-0.1, -1, sy);
-const headWidth = (sy: number) => 1 - 0.28 * jaw(sy);
+const headWidth = (sy: number) => 1 - 0.2 * jaw(sy);
+// The back of the lower head recedes into the neck; the chin comes forward.
 const headDepth = (sy: number, sz: number) =>
-  1 - (sz < 0 ? 0.3 : 0.08) * jaw(sy);
+  sz < 0 ? 1 - 0.45 * jaw(sy) : 1 + 0.2 * jaw(sy);
+
+// Nose protrusion by normalised height: a low bridge rising to the tip.
+const NOSE = [
+  [-1, 0],
+  [-0.42, 0],
+  [-0.36, 0.6],
+  [-0.3, 1],
+  [0.05, 0.35],
+  [0.16, 0],
+  [1, 0],
+] as const;
+
+const faceRelief = (x: number, sy: number) => {
+  const noseWidth = 0.035 * H + 0.03 * H * smoothstep(0, -0.35, sy);
+  const nose =
+    FACE.nose * lerpTable(NOSE, sy) * Math.exp(-((x / noseWidth) ** 2));
+  const brow =
+    FACE.brow *
+    Math.exp(-(((sy - 0.14) / 0.07) ** 2)) *
+    Math.exp(-((x / (0.22 * H)) ** 4));
+  const chin =
+    FACE.chin *
+    Math.exp(-(((sy + 0.86) / 0.09) ** 2)) *
+    Math.exp(-((x / (0.09 * H)) ** 2));
+  return nose + brow + chin;
+};
 
 // Head-normalised coordinates: the head before the jaw taper is a unit sphere.
 const toHead = (p: Vector3, out: Vector3) =>
@@ -137,14 +234,16 @@ const head = (): Part => ({
     surface(
       (u, v, out) => {
         const d = sphereDirection(u, v, out);
+        const front = smoothstep(0.2, 0.7, d.z);
+        const x = d.x * HEAD.rx * headWidth(d.y);
         out.set(
-          d.x * HEAD.rx * headWidth(d.y),
+          x,
           HEAD.y + d.y * HEAD.ry,
-          d.z * HEAD.rz * headDepth(d.y, d.z),
+          d.z * HEAD.rz * headDepth(d.y, d.z) + front * faceRelief(x, d.y),
         );
       },
+      200,
       160,
-      120,
       new Vector3(0, HEAD.y, 0),
     ),
   ],
@@ -157,48 +256,55 @@ const head = (): Part => ({
   },
 });
 
-// --- Hair: a thick shell over the untapered head, so the sides hang straight
-// past the narrowing jaw. A middle part, volume at the sides, and wavy strands
-// carved in with noise.
+// --- Hair: a shell over the untapered head, so the sides hang straight past
+// the narrowing jaw. A middle part, curtain bangs, and wavy strands carved in
+// with noise.
 
 // Lowest normalised height the hair reaches, by azimuth from the front. The
-// part sits high at the centre, curtain bangs sweep down to the temples, and
-// the sides fall to the jaw.
+// part sits high at the centre, the bangs sweep down to the temples, and the
+// sides cover the ears and end near the jaw.
 const HAIRLINE = [
-  [0, 0.42],
-  [0.06, 0.3],
-  [0.18, 0.08],
-  [0.35, -0.08],
-  [0.55, -0.16],
-  [0.75, -0.24],
-  [0.9, -0.45],
-  [1.1, -0.62],
-  [1.57, -0.66],
-  [2.2, -0.72],
-  [Math.PI, -0.8],
+  [0, 0.6],
+  [0.12, 0.5],
+  [0.3, 0.38],
+  [0.55, 0.24],
+  [0.8, 0.12],
+  [1.0, 0.03],
+  [1.2, -0.12],
+  [1.38, -0.45],
+  [1.57, -0.52],
+  [2.2, -0.8],
+  [Math.PI, -0.95],
 ] as const;
 
 const hairlineAt = (azimuth: number) => {
   const a = Math.abs(azimuth);
-  const ragged = 0.1 * noise.noise(a * 9, 0.5, 0.5) * smoothstep(0.7, 1.1, a);
+  const ragged = 0.12 * noise.noise(a * 9, 0.5, 0.5) * smoothstep(1.1, 1.4, a);
   return lerpTable(HAIRLINE, a) + ragged;
 };
 
 const hairCovers = (d: Vector3) => d.y > hairlineAt(Math.atan2(d.x, d.z));
 
+// Depth of hair above the skull along d, in H.
 const hairThickness = (d: Vector3) => {
-  const top = 0.12 * smoothstep(0.1, 1, d.y);
-  const sides = 0.32 * d.x * d.x * Math.exp(-(((d.y + 0.05) / 0.55) ** 2));
-  const flare = 0.12 * Math.abs(d.x) * smoothstep(-0.1, -0.65, d.y);
-  const back = 0.05 * smoothstep(0, -0.8, d.z);
+  const crown = HAIR.crown * smoothstep(0.1, 1, d.y);
+  const sides = HAIR.sides * d.x * d.x * Math.exp(-(((d.y - 0.15) / 0.6) ** 2));
+  const ends = HAIR.ends * Math.abs(d.x) * smoothstep(-0.2, -0.6, d.y);
+  const back = HAIR.back * smoothstep(0, -0.8, d.z);
   const part =
-    0.05 *
-    Math.exp(-((d.x / 0.05) ** 2)) *
-    smoothstep(0.1, 0.5, d.y) *
+    HAIR.part *
+    Math.exp(-((d.x / 0.06) ** 2)) *
+    smoothstep(0.2, 0.6, d.y) *
     smoothstep(-0.4, 0.3, d.z);
+  const azimuth = Math.abs(Math.atan2(d.x, d.z));
+  const bangs =
+    HAIR.bangs *
+    smoothstep(0.05, 0.5, azimuth) *
+    smoothstep(1.25, 0.95, azimuth) *
+    Math.exp(-(((d.y - lerpTable(HAIRLINE, azimuth)) / 0.3) ** 2));
   const clumps =
-    0.08 * noise.noise(d.x * 2.5 + 5, d.y * 2.5, d.z * 2.5) +
-    0.035 * noise.noise(d.x * 6, d.y * 6 + 3, d.z * 6);
+    HAIR.clumps * noise.noise(d.x * 2.5 + 5, d.y * 2.5, d.z * 2.5) +
+    0.3 * HAIR.clumps * noise.noise(d.x * 6, d.y * 6 + 3, d.z * 6);
   // Strands run from the part toward the ears on top, and straight down at
   // the sides. Each region carves grooves across its own flow.
   const warp = 3 * noise.noise(d.x * 4, d.y * 4, d.z * 4 + 9);
@@ -206,11 +312,29 @@ const hairThickness = (d: Vector3) => {
   const aroundSide = Math.atan2(d.x, d.z);
   const onTop = smoothstep(0, 0.5, d.y);
   const strands =
-    0.028 *
+    HAIR.strands *
     (onTop * Math.sin(overTop * 26 + warp) +
       (1 - onTop) * Math.sin(aroundSide * 22 + warp));
-  const waves = 0.012 * Math.sin(Math.abs(d.x) * 22 + overTop * 4);
-  return 0.06 + top + sides + flare + back - part + clumps + strands + waves;
+  const waves = 0.005 * H * Math.sin(Math.abs(d.x) * 22 + overTop * 4);
+  return (
+    HAIR.base +
+    crown +
+    sides +
+    ends +
+    back +
+    bangs -
+    part +
+    clumps +
+    strands +
+    waves
+  );
+};
+
+// The hair's outer surface along unit direction d, as a multiple of d in
+// head-normalised coordinates.
+const hairRadius = (d: Vector3) => {
+  const skull = Math.hypot(d.x * HEAD.rx, d.y * HEAD.ry, d.z * HEAD.rz);
+  return 1 + hairThickness(d) / skull;
 };
 
 const hair = (): Part => {
@@ -219,10 +343,10 @@ const hair = (): Part => {
   const shell = surface(
     (u, v, out) => {
       sphereDirection(u, v, d);
-      fromHead(q.copy(d).multiplyScalar(1 + hairThickness(d)), out);
+      fromHead(q.copy(d).multiplyScalar(hairRadius(d)), out);
     },
-    240,
-    180,
+    260,
+    200,
     new Vector3(0, HEAD.y, 0),
   );
   // The cut edge of the shell, closed back to the head. Seen edge-on, it
@@ -233,7 +357,7 @@ const hair = (): Part => {
       const y = hairlineAt(azimuth);
       const ring = Math.sqrt(1 - y * y);
       d.set(ring * Math.sin(azimuth), y, ring * Math.cos(azimuth));
-      const r = 0.95 + (hairThickness(d) + 0.05) * v;
+      const r = 0.97 + (hairRadius(d) + 0.01 - 0.97) * v;
       fromHead(q.copy(d).multiplyScalar(r), out);
     },
     480,
@@ -249,52 +373,14 @@ const hair = (): Part => {
       toHead(p, q);
       const length = q.length();
       d.copy(q).divideScalar(length);
-      return hairCovers(d) && length < 1 + hairThickness(d);
+      return hairCovers(d) && length < hairRadius(d);
     },
   };
 };
 
-// Loose wavy strands hanging off the hair's edge. Few neighbours make them
-// glow softly through the thin shade value.
-const STRANDS = 40;
+// --- Neck: a column from inside the head down into the torso.
 
-const looseStrands = (): Part => {
-  const q = new Vector3();
-  const d = new Vector3();
-  const surfaces = Array.from({ length: STRANDS }, (_, i) => {
-    const hash = (k: number) =>
-      (((Math.sin(i * 12.9898 + k * 78.233) * 43758.5453) % 1) + 1) % 1;
-    const azimuth = (i % 2 ? 1 : -1) * (0.3 + hash(1) * 2.5);
-    const y = hairlineAt(azimuth) + 0.04;
-    const ring = Math.sqrt(1 - y * y);
-    d.set(ring * Math.sin(azimuth), y, ring * Math.cos(azimuth));
-    const root = fromHead(
-      q.copy(d).multiplyScalar(1 + hairThickness(d) * 0.85),
-      new Vector3(),
-    );
-    const outward = new Vector3(Math.sin(azimuth), 0, Math.cos(azimuth));
-    const length = 0.07 + hash(2) * 0.1;
-    const phase = hash(3) * TAU;
-    const points = Array.from({ length: 7 }, (_, k) => {
-      const t = k / 6;
-      return root
-        .clone()
-        .add(new Vector3(0, -length * t, 0))
-        .addScaledVector(
-          outward,
-          0.035 * t * t + 0.012 * Math.sin(t * 6 + phase),
-        );
-    });
-    const tube = new TubeGeometry(new CatmullRomCurve3(points), 24, 0.005, 5);
-    tube.deleteAttribute("uv");
-    return tube.toNonIndexed();
-  });
-  return { surfaces, contains: () => false };
-};
-
-// --- Neck.
-
-const NECK = { z: -0.04, rx: 0.18, rz: 0.155, top: 0.32, bottom: -0.4 };
+const NECK_BOTTOM = -0.5 * H;
 
 const neck = (): Part => ({
   surfaces: [
@@ -302,7 +388,7 @@ const neck = (): Part => ({
       (u, v, out) =>
         out.set(
           NECK.rx * Math.sin(TAU * u),
-          NECK.top + (NECK.bottom - NECK.top) * v,
+          NECK.top + (NECK_BOTTOM - NECK.top) * v,
           NECK.z + NECK.rz * Math.cos(TAU * u),
         ),
       64,
@@ -311,37 +397,26 @@ const neck = (): Part => ({
     ),
   ],
   contains: (p) => {
-    if (p.y > NECK.top || p.y < NECK.bottom) return false;
+    if (p.y > NECK.top || p.y < NECK_BOTTOM) return false;
     const qx = p.x / NECK.rx;
     const qz = (p.z - NECK.z) / NECK.rz;
     return qx * qx + qz * qz < 1;
   },
 });
 
-// --- Shoulders and upper chest: superellipse cross sections swept down a
+// --- Shoulders and upper chest: superellipse cross sections swept down the
 // shoulder profile. The bottom edge of the view crops them.
 
-const TORSO_Z = -0.05;
 const SHOULDER = new SplineCurve(
-  [
-    [0.185, -0.1],
-    [0.205, -0.15],
-    [0.29, -0.2],
-    [0.41, -0.26],
-    [0.54, -0.32],
-    [0.63, -0.38],
-    [0.69, -0.47],
-    [0.72, -0.6],
-    [0.735, -0.78],
-    [0.74, -0.97],
-  ].map(([x, y]) => new Vector2(x, y)),
+  SHOULDER_PROFILE.map(([x, y]) => new Vector2(x * H, y * H)),
 );
 const SHOULDER_POINTS = SHOULDER.getSpacedPoints(400);
 const SHOULDER_TOP = SHOULDER_POINTS[0].y;
 const SHOULDER_BOTTOM = SHOULDER_POINTS[SHOULDER_POINTS.length - 1].y;
 
-const torsoDepth = (a: number) => 0.27 * Math.tanh(a / 0.22);
-const torsoPower = (a: number) => 2 + 0.8 * smoothstep(0.15, 0.6, a);
+const torsoFrontDepth = (y: number) => lerpTable(TORSO_FRONT, y / H) * H;
+const torsoBackDepth = (y: number) => lerpTable(TORSO_BACK, y / H) * H;
+const torsoPower = (a: number) => 2 + 0.8 * smoothstep(0.25 * H, 0.8 * H, a);
 
 // Half-width of the torso at height y. The profile only descends, so y
 // identifies one point on it.
@@ -362,7 +437,7 @@ const torsoFront = (x: number, y: number) => {
   const a = torsoWidth(y);
   if (Math.abs(x) >= a) return -Infinity;
   const n = torsoPower(a);
-  return TORSO_Z + torsoDepth(a) * (1 - Math.abs(x / a) ** n) ** (1 / n);
+  return TORSO_Z + torsoFrontDepth(y) * (1 - Math.abs(x / a) ** n) ** (1 / n);
 };
 
 const signedPow = (x: number, power: number) =>
@@ -378,35 +453,37 @@ const torso = (): Part => {
           const a = point.x;
           const n = torsoPower(a);
           const angle = TAU * u;
+          const cos = Math.cos(angle);
+          const depth =
+            cos > 0 ? torsoFrontDepth(point.y) : torsoBackDepth(point.y);
           out.set(
             a * signedPow(Math.sin(angle), 2 / n),
             point.y,
-            TORSO_Z + torsoDepth(a) * signedPow(Math.cos(angle), 2 / n),
+            TORSO_Z + depth * signedPow(cos, 2 / n),
           );
         },
-        200,
-        140,
-        new Vector3(0, -0.5, TORSO_Z),
+        220,
+        160,
+        new Vector3(0, -H, TORSO_Z),
       ),
     ],
     contains: (p) => {
       if (p.y > SHOULDER_TOP || p.y < SHOULDER_BOTTOM) return false;
       const a = torsoWidth(p.y);
       const n = torsoPower(a);
+      const depth = p.z > TORSO_Z ? torsoFrontDepth(p.y) : torsoBackDepth(p.y);
       return (
-        Math.abs(p.x / a) ** n +
-          Math.abs((p.z - TORSO_Z) / torsoDepth(a)) ** n <
-        1
+        Math.abs(p.x / a) ** n + Math.abs((p.z - TORSO_Z) / depth) ** n < 1
       );
     },
   };
 };
 
-// --- Shirt collar: a band around the neck, open at the throat and higher at
-// the back, with two pointed flaps folded down over the chest.
+// --- Shirt collar: a short stand around the neck, open at the throat, with
+// two pointed flaps lying flat over the collarbones.
 
-const COLLAR = { z: NECK.z, rx: 0.21, rz: 0.19, gap: 0.6, bottom: -0.17 };
-const collarTop = (angle: number) => -0.1 + 0.07 * (1 - Math.cos(angle)) * 0.5;
+const collarTop = (angle: number) =>
+  COLLAR.front + ((COLLAR.back - COLLAR.front) * (1 - Math.cos(angle))) / 2;
 
 const collarFront = (x: number) =>
   Math.abs(x) < COLLAR.rx
@@ -428,7 +505,7 @@ const collarBand = (): Part => {
         },
         160,
         14,
-        new Vector3(0, -0.05, COLLAR.z),
+        new Vector3(0, COLLAR.front, COLLAR.z),
       ),
       // The rim, so the band reads as cloth with thickness.
       surface(
@@ -443,7 +520,7 @@ const collarBand = (): Part => {
         },
         160,
         4,
-        new Vector3(0, -1, COLLAR.z),
+        new Vector3(0, -2 * H, COLLAR.z),
       ),
     ],
     contains: (p) => {
@@ -460,13 +537,14 @@ const collarBand = (): Part => {
   };
 };
 
-// One flap as a kite in the front view, right side. The tip is the collar
-// point.
+// One flap as a kite in the front view, right side. It starts where the stand
+// opens at the throat, lies out over the shoulder, and comes to the collar
+// point on the chest. The inner edges of the two flaps make the open V.
 const FLAP = {
-  top: new Vector2(0.09, -0.1),
-  outer: new Vector2(0.205, -0.12),
-  tip: new Vector2(0.14, -0.39),
-  throat: new Vector2(0.012, -0.2),
+  top: new Vector2(COLLAR.rx * Math.sin(COLLAR.gap), COLLAR.front),
+  outer: new Vector2(0.4 * H, -0.37 * H),
+  tip: new Vector2(0.26 * H, -0.7 * H),
+  throat: new Vector2(0.025 * H, -0.54 * H),
 };
 const FLAP_OUTLINE = [FLAP.top, FLAP.outer, FLAP.tip, FLAP.throat];
 
@@ -506,8 +584,8 @@ const collarFlaps = (): Part => {
     upper.lerpVectors(FLAP.top, FLAP.outer, u);
     lower.lerpVectors(FLAP.throat, FLAP.tip, u);
     upper.lerp(lower, v);
-    // The flap stands proud where it rolls over the band, flatter at the tip.
-    const lift = 0.02 + 0.045 * (1 - v);
+    // The flap stands proud where it rolls over the stand, flatter at the tip.
+    const lift = (0.04 + 0.06 * (1 - v)) * H;
     return out.set(
       side * upper.x,
       upper.y,
@@ -533,7 +611,7 @@ const collarFlaps = (): Part => {
       (u, v, out) => onFlap(side, u, v, 0, out),
       28,
       40,
-      new Vector3(0, -0.15, -0.5),
+      new Vector3(0, -0.4 * H, -H),
     );
   // Seen edge-on, the walls draw the outline of the collar points.
   const wall = (side: number) =>
@@ -544,7 +622,7 @@ const collarFlaps = (): Part => {
       },
       120,
       4,
-      new Vector3(side * 0.1, -0.21, 0.15),
+      new Vector3(side * 0.19 * H, -0.43 * H, 0.2 * H),
     );
   return {
     surfaces: [flap(1), flap(-1), wall(1), wall(-1)],
@@ -552,7 +630,7 @@ const collarFlaps = (): Part => {
       const x = Math.abs(p.x);
       if (!insideOutline(x, p.y)) return false;
       const base = underFlap(x, p.y);
-      return p.z > base - 0.05 && p.z < base + 0.01;
+      return p.z > base - 0.05 * H && p.z < base + 0.01 * H;
     },
   };
 };
@@ -563,7 +641,7 @@ const nextFrame = () =>
     requestAnimationFrame(() => setTimeout(resolve, 0)),
   );
 
-const PARTS = [head, hair, looseStrands, neck, torso, collarBand, collarFlaps];
+const PARTS = [head, hair, neck, torso, collarBand, collarFlaps];
 
 export const buildProceduralBust = async (
   onProgress: (progress: number) => void,
