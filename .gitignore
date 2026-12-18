@@ -47,3 +47,6 @@ bun.lockb
 
 # text files
 text.txt
+
+# private documents
+namecheap-order-*.pdf

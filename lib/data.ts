@@ -1,112 +1,65 @@
-// Content mirrors the resume. Update both together.
-export const intro = {
+// Every word about me on the site. The resume keeps its own copy in resume/resume.html.
+export const person = {
   name: "Akrawin Datchanee",
-  about: "21yo, 4th-year Computer Engineering student at KMITL.",
-  seeking: "Looking for a full-stack or software developer role",
+  role: "Full-stack Developer",
+  email: "onlyakr2477@gmail.com",
+  education: "Computer Engineering at KMITL, graduating in 2027",
 };
 
-export const socialLinks = [
+export const resumeHref = "/resume.pdf";
+
+export const links = [
   {
-    name: "LinkedIn",
-    icon: "linkedin",
+    label: "LinkedIn",
+    detail: "akrawin-datchanee",
     href: "https://www.linkedin.com/in/akrawin-datchanee-8b6022384/",
   },
-  {
-    name: "GitHub",
-    icon: "github",
-    href: "https://github.com/Onlyakr",
-  },
+  { label: "GitHub", detail: "Onlyakr", href: "https://github.com/Onlyakr" },
+  { label: "Resume", detail: "PDF", href: resumeHref },
+];
+
+export const experience = {
+  company: "SCG Thung Song",
+  period: "Apr to Nov 2026",
+  role: "Full-stack Developer Intern.",
+  summary:
+    "I worked on a system for booking company cars, from gathering requirements to handing it over.",
+  work: [
+    {
+      did: "Rebuilt the backend",
+      result:
+        "Moved from Express to NestJS, so it is easier to maintain and extend.",
+    },
+    {
+      did: "Reworked the frontend",
+      result: "Smaller responses and steadier pages in Next.js.",
+    },
+    {
+      did: "Built an AI assistant",
+      result: "Finds a free car and books it through chat.",
+    },
+    {
+      did: "Added access control",
+      result: "Sign-in and roles, with data kept separate for each company.",
+    },
+    {
+      did: "Tested it under load",
+      result: "Found and fixed errors before the handover.",
+    },
+  ],
+  tools: "Next.js, NestJS, Prisma, SQL Server, FastAPI, LangChain",
+};
+
+export const project = {
+  name: "Tarsomnia",
+  period: "Personal project, 2026",
+  what: "A Mac app that keeps your Mac awake while AI agents work.",
+  mine: "I made the app and its website with Swift, TypeScript and Three.js.",
+  href: "https://tarsomnia.vercel.app",
+};
+
+export const sections = [
+  { id: "experience", label: "Experience" },
+  { id: "projects", label: "Projects" },
+  { id: "contact", label: "Contact" },
 ] as const;
-
-export const experiences = [
-  {
-    role: "Full-Stack Developer Intern",
-    company: "SCG Thung Song",
-    logo: "/scg-logo.svg",
-    location: "Nakhon Si Thammarat, Thailand",
-    period: "May 2025 - Present",
-    highlights: [
-      "Gathered requirements and designed user flows for a plant digitalization system",
-      "Migrated a legacy Express system to NestJS and Next.js",
-      "Built an AI assistant with an LLM router and code-driven workflows",
-      "Implemented JWT authentication, role-based access control, and multi-tenant data isolation",
-      "Built validated data imports and analytics dashboards",
-    ],
-  },
-];
-
-export const educations = [
-  {
-    image: "/kmitl-image.png",
-    name: "Bachelor of Engineering in Computer Engineering",
-    institution: "King Mongkut's Institute of Technology Ladkrabang",
-    location: "Chumphon, Thailand",
-    year: "2023 - Expected 2027",
-    gpa: "3.83",
-  },
-  {
-    image: "/kmutnb-image.png",
-    name: "Pre-Engineering in Electrical Engineering",
-    institution: "King Mongkut's University of Technology North Bangkok",
-    location: "Bangkok, Thailand",
-    year: "Graduated 2023",
-    gpa: "3.10",
-  },
-];
-
-export const skills = [
-  {
-    category: "Languages",
-    items: ["TypeScript", "JavaScript", "Python", "SQL"],
-  },
-  {
-    category: "Frameworks",
-    items: ["Next.js", "React", "NestJS", "Express", "FastAPI"],
-  },
-  {
-    category: "Libraries",
-    items: [
-      "Tailwind CSS",
-      "Zustand",
-      "TanStack Query",
-      "React Hook Form",
-      "Zod",
-      "LangChain",
-    ],
-  },
-  {
-    category: "Databases & ORM",
-    items: ["PostgreSQL", "SQL Server", "Prisma", "Drizzle"],
-  },
-  {
-    category: "Developer Tools",
-    items: ["Git", "GitHub", "Docker", "Postman", "Claude Code"],
-  },
-];
-
-export const projects = [
-  {
-    name: "POS System",
-    role: "Frontend",
-    period: "Aug 2025 - Sep 2025",
-    description:
-      "A point-of-sale web app with barcode checkout, receipt printing, and a sales dashboard.",
-    image: "/pos-image.png",
-    technologies: ["Next.js", "TypeScript", "Zustand", "Tailwind CSS"],
-    link: {
-      github: "https://github.com/Onlyakr/pos-app-frontend",
-    },
-  },
-  {
-    name: "TasteTrail",
-    role: "Frontend",
-    period: "Jul 2025 - Oct 2025",
-    description:
-      "A restaurant review platform with reviews, restaurant management, and maps.",
-    image: "/tastetrail-image.png",
-    technologies: ["Next.js", "TypeScript", "Tailwind CSS"],
-    link: {
-      github: "https://github.com/KMITL-PCC/TasteTrail",
-    },
-  },
-];

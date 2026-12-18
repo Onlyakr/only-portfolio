@@ -1,62 +1,66 @@
 import "./globals.css";
 
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import { ThemeProvider } from "@/components/theme-provider";
-import { Toaster } from "@/components/ui/sonner";
+import type { Metadata, Viewport } from "next";
+import { Hanken_Grotesk, Newsreader } from "next/font/google";
+import { ThemeProvider } from "next-themes";
 
-import Header from "@/components/header";
-import Footer from "@/components/footer";
-import BackgroundGrid from "@/components/background-grid";
-import { ChatProvider, ChatWidget } from "@/components/chat-widget";
+import NoSignal from "@/components/no-signal";
+import SectionLock from "@/components/section-lock";
+import { SignatureSprite } from "@/components/signature";
+import SiteHeader from "@/components/site-header";
+import { person } from "@/lib/data";
+import { introScript } from "@/lib/intro-script";
 
-const geistSans = Geist({ subsets: ["latin"], variable: "--font-geist-sans" });
-const geistMono = Geist_Mono({
+const sans = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-hanken" });
+const serif = Newsreader({
   subsets: ["latin"],
-  variable: "--font-geist-mono",
+  axes: ["opsz"],
+  variable: "--font-newsreader",
 });
+
+const title = `${person.name}, ${person.role}`;
+const description =
+  "Full-stack Developer working with Next.js, NestJS and TypeScript, and learning how to build AI into web apps.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://akrawin.com"),
-  title: "Akrawin Datchanee | Full-Stack Developer",
-  description:
-    "Full-stack developer building web apps with Next.js, NestJS, and TypeScript, with a focus on AI-assisted development.",
+  title,
+  description,
+  alternates: { canonical: "/" },
+  openGraph: { title, description, url: "/", type: "website" },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable}`}
-      suppressHydrationWarning
-    >
-      <body className="min-h-svh antialiased">
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
+export const viewport: Viewport = { colorScheme: "light dark" };
+
+const RootLayout = ({ children }: { children: React.ReactNode }) => (
+  <html
+    lang="en"
+    className={`${sans.variable} ${serif.variable}`}
+    data-scroll-behavior="smooth"
+    suppressHydrationWarning
+  >
+    <head>
+      <script dangerouslySetInnerHTML={{ __html: introScript }} />
+    </head>
+    <body>
+      <ThemeProvider
+        attribute="class"
+        defaultTheme="light"
+        enableSystem={false}
+      >
+        <a
+          href="#content"
+          className="fixed top-3 left-3 z-30 -translate-y-20 bg-ink px-4 py-2 text-paper focus:translate-y-0"
         >
-          <ChatProvider>
-            <BackgroundGrid />
-            {/* Clips the full-bleed rules; overflow on <body> does not reach the viewport here. */}
-            <div className="overflow-x-clip">
-              {/* The bordered column is the frame every section rule attaches to. */}
-              <div className="bg-background mx-auto flex min-h-svh w-[calc(100%-2rem)] max-w-3xl flex-col border-x">
-                <Header />
-                <main className="flex-1">{children}</main>
-                <Footer />
-              </div>
-            </div>
-            <ChatWidget />
-          </ChatProvider>
-          <Toaster />
-        </ThemeProvider>
-      </body>
-    </html>
-  );
-}
+          Skip to content
+        </a>
+        <SignatureSprite />
+        <SiteHeader />
+        {children}
+        <SectionLock />
+        <NoSignal />
+      </ThemeProvider>
+    </body>
+  </html>
+);
+export default RootLayout;

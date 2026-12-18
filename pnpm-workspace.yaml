@@ -1,2 +1,7 @@
 allowBuilds:
   unrs-resolver: true
+# Patched versions of packages that tools pull in. Remove a line once `pnpm audit` is clean without it.
+overrides:
+  cross-spawn: ^7.1.1
+  minimatch@>=7.0.0 <11.0.8: ^11.0.8
+  semver@>=6.0.0 <6.3.2: ^6.3.2
