@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Akrawin Datchanee, Full-stack Developer</title>
+    <meta name="author" content="Akrawin Datchanee" />
+    <style>
+      /* One font, one column, real text: easy on the eye, and readable by an applicant tracking system. */
+      /* Static files on purpose: a variable font is embedded as drawings, which some systems cannot read. */
+      @font-face {
+        font-family: "Hanken Grotesk";
+        src: url("hanken-grotesk-400.ttf");
+        font-weight: 400;
+      }
+      @font-face {
+        font-family: "Hanken Grotesk";
+        src: url("hanken-grotesk-600.ttf");
+        font-weight: 600;
+      }
+      @font-face {
+        font-family: "Hanken Grotesk";
+        src: url("hanken-grotesk-700.ttf");
+        font-weight: 700;
+      }
+      @page {
+        size: A4;
+        margin: 17mm 19mm 15mm;
+      }
+      :root {
+        --ink: #0d0c1d;
+        --soft: #56555f;
+        --line: #c9c9d2;
+        /* Every gap is a multiple of 4pt. Bigger gaps separate bigger ideas. */
+        --gap-line: 4pt;
+        --gap-entry: 16pt;
+        --gap-section: 24pt;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        color: var(--ink);
+        font:
+          400 10.5pt/1.5 "Hanken Grotesk",
+          sans-serif;
+        /* Joined letters such as "fi" can be lost when text is copied out of a PDF. */
+        font-variant-ligatures: none;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      h1 {
+        font-size: 27pt;
+        font-weight: 700;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+      }
+      .role {
+        margin-top: var(--gap-line);
+        font-size: 13pt;
+        font-weight: 600;
+      }
+      .contact {
+        margin-top: 8pt;
+        color: var(--soft);
+      }
+      section {
+        margin-top: var(--gap-section);
+      }
+      h2 {
+        margin-bottom: 8pt;
+        padding-bottom: var(--gap-line);
+        border-bottom: 0.75pt solid var(--line);
+        font-size: 13pt;
+        font-weight: 700;
+        line-height: 1.3;
+      }
+      .entry + .entry {
+        margin-top: var(--gap-entry);
+      }
+      .entry header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 16pt;
+      }
+      h3 {
+        font-size: 11.5pt;
+        font-weight: 600;
+        line-height: 1.4;
+      }
+      .date {
+        flex: none;
+        color: var(--soft);
+      }
+      .detail {
+        color: var(--soft);
+      }
+      ul {
+        margin-top: var(--gap-line);
+        padding-left: 12pt;
+      }
+      li + li {
+        margin-top: 2pt;
+      }
+      li::marker {
+        color: var(--soft);
+      }
+      strong {
+        font-weight: 600;
+      }
+      .skills p + p {
+        margin-top: var(--gap-line);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Akrawin Datchanee</h1>
+    <p class="role">Full-stack Developer</p>
+    <p class="contact">
+      Bangkok, Thailand | +66 98 283 7003 |
+      <a href="mailto:onlyakr2477@gmail.com">onlyakr2477@gmail.com</a><br />
+      <a href="https://akrawin.com">akrawin.com</a> |
+      <a href="https://github.com/Onlyakr">github.com/Onlyakr</a>
+    </p>
+
+    <section>
+      <h2>Education</h2>
+      <div class="entry">
+        <header>
+          <h3>King Mongkut's Institute of Technology Ladkrabang</h3>
+          <p class="date">2023 - Expected 2027</p>
+        </header>
+        <p class="detail">
+          B.Eng. Computer Engineering, GPA 3.83, Chumphon, Thailand
+        </p>
+      </div>
+      <div class="entry" style="margin-top: 8pt">
+        <header>
+          <h3>King Mongkut's University of Technology North Bangkok</h3>
+          <p class="date">Graduated 2023</p>
+        </header>
+        <p class="detail">
+          Pre-Engineering in Electrical Engineering, GPA 3.10, Bangkok, Thailand
+        </p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Experience</h2>
+      <div class="entry">
+        <header>
+          <h3>SCG Thung Song</h3>
+          <p class="date">Apr 2026 - Nov 2026</p>
+        </header>
+        <p class="detail">
+          Full-stack Developer Intern, Nakhon Si Thammarat, Thailand
+        </p>
+        <ul>
+          <li>
+            Gathered <strong>requirements</strong> and designed
+            <strong>user flows</strong> for a plant digitalization system
+          </li>
+          <li>
+            Migrated a legacy Express system to
+            <strong>NestJS and Next.js</strong>
+          </li>
+          <li>
+            Built an <strong>AI assistant</strong> with an LLM router and
+            code-driven workflows
+          </li>
+          <li>
+            Implemented JWT authentication,
+            <strong>role-based access control</strong>, and multi-tenant data
+            isolation
+          </li>
+          <li>
+            Built validated <strong>data imports</strong> and analytics
+            <strong>dashboards</strong>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>Projects</h2>
+      <div class="entry">
+        <header>
+          <h3>TasteTrail</h3>
+          <p class="date">2025</p>
+        </header>
+        <p class="detail">Frontend. Next.js, TypeScript, Tailwind CSS</p>
+        <ul>
+          <li>
+            Built the frontend of a <strong>restaurant review</strong> platform
+          </li>
+          <li>Built review, restaurant management, and map features</li>
+        </ul>
+      </div>
+      <div class="entry">
+        <header>
+          <h3>POS System</h3>
+          <p class="date">2025</p>
+        </header>
+        <p class="detail">Frontend. Next.js, TypeScript, Tailwind CSS</p>
+        <ul>
+          <li>
+            Built the frontend of a <strong>point-of-sale</strong> web app
+          </li>
+          <li>
+            Built barcode checkout, receipt printing, and sales dashboard
+            features
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="skills">
+      <h2>Technical Skills</h2>
+      <p><strong>Languages:</strong> TypeScript, JavaScript</p>
+      <p><strong>Frameworks:</strong> Next.js, React, NestJS, Express</p>
+      <p><strong>Databases and ORM:</strong> PostgreSQL, SQL Server, Prisma</p>
+      <p><strong>Developer tools:</strong> Git, GitHub, Docker, Postman</p>
+    </section>
+  </body>
+</html>
