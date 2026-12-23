@@ -1,4 +1,3 @@
-// Runs in <head>, before the first paint, so the signature never shows and then jumps.
+// Runs in <head>, before the first paint, so the page never shows and then gets covered.
 // It plays once per visit, and only for someone who lands on the hero and allows motion.
-// Keep this out of "use client" files: the layout would get a reference to load instead of the text.
-export const introScript = `try{if(!location.hash&&!sessionStorage.getItem("intro")&&!matchMedia("(prefers-reduced-motion:reduce)").matches)document.documentElement.dataset.intro="play"}catch{}`;
+export const introScript = `try{if(!location.hash&&!sessionStorage.getItem("intro")&&!matchMedia("(prefers-reduced-motion:reduce)").matches){document.documentElement.dataset.intro="play";sessionStorage.setItem("intro","done")}}catch{}`;

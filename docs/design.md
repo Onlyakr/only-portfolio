@@ -51,7 +51,7 @@ Newsreader for names and statements, Hanken Grotesk for everything else.
 
 - Feedback takes 100 to 200ms with `ease-out`. Colour changes are instant.
 - Nothing animates because it was scrolled into view.
-- There are four larger moments: the opening, the small signature being written, the word "build", and the "No signal" screen after a minute without input.
+- There are four larger moments: the opening (blank paper is signed, then the camera dives through the A into the page, once per visit), the small signature being signed once the hero is left, the word "build", and the "No signal" screen after a minute without input.
 - Under reduced motion all of them are off, and the video waits to be played.
 
 ## Later

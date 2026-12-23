@@ -116,34 +116,58 @@
   }
 }
 
-/* Waits for the opening camera move. If the script never arrives, it shows itself. */
-[data-intro="play"] .hero-signature {
-  visibility: hidden;
-  animation: show-signature 0s 4s forwards;
+/* Writes the signature, one pen stroke after another. Longer strokes take longer, as they do by hand. */
+.intro,
+.signing {
+  .pen path:not(.cover) {
+    stroke-dasharray: 1 1.2;
+    animation: sign calc(var(--time) * var(--pace))
+      calc(var(--wait) + var(--at) * var(--pace)) cubic-bezier(0.4, 0, 0.4, 1)
+      both;
+
+    &:nth-child(1),
+    &:nth-child(3) {
+      --at: 0s;
+      --time: 0.42s;
+    }
+    &:nth-child(4) {
+      --at: 0.46s;
+      --time: 0.22s;
+    }
+    &:nth-child(5) {
+      --at: 0.68s;
+      --time: 0.42s;
+    }
+    &:nth-child(6) {
+      --at: 1.16s;
+      --time: 0.18s;
+    }
+    &:nth-child(7) {
+      --at: 1.38s;
+      --time: 0.06s;
+    }
+  }
 }
-@keyframes show-signature {
+/* The paper of the opening. If the script never arrives, it goes away by itself. */
+.intro {
+  --pace: 0.85;
+  --wait: 0.2s;
+  display: none;
+
+  [data-intro="play"] & {
+    display: grid;
+    animation: give-up 0s 4s forwards;
+  }
+}
+@keyframes give-up {
   to {
-    visibility: visible;
+    visibility: hidden;
   }
 }
-
-/* Writes the small signature, one pen stroke after another. */
-.signing .pen path {
-  stroke-dasharray: 1 1.2;
-  animation: sign 0.2s var(--delay, 0s) cubic-bezier(0.3, 0, 0.3, 1) both;
-
-  &:nth-child(2) {
-    --delay: 0.16s;
-  }
-  &:nth-child(3) {
-    --delay: 0.3s;
-  }
-  &:nth-child(4) {
-    --delay: 0.46s;
-  }
-  &:nth-child(5) {
-    --delay: 0.56s;
-  }
+/* The wait lets the page stop moving first, or nobody sees the signing. */
+.signing {
+  --pace: 0.7;
+  --wait: 0.25s;
 }
 @keyframes sign {
   from {

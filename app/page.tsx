@@ -1,8 +1,9 @@
 import BuildWord from "@/components/build-word";
 import CopyEmail from "@/components/copy-email";
-import HeroSignature from "@/components/hero-signature";
 import ProjectViews from "@/components/project-views";
+import Intro from "@/components/intro";
 import { Lead, Rows, Section } from "@/components/section";
+import { SignedMark } from "@/components/signature";
 import { experience, links, person, project, resumeHref } from "@/lib/data";
 
 // At display size the hook of the f runs into the dot of the i, so the pair gets its own space.
@@ -10,6 +11,7 @@ const F = () => <span className="tracking-[0.045em]">f</span>;
 
 const Home = () => (
   <main id="content">
+    <Intro />
     <Section id="hero" className="justify-between gap-6">
       <h1 className="font-serif text-display text-balance">
         I <F />
@@ -17,7 +19,7 @@ const Home = () => (
         ix and <BuildWord />
         &nbsp;it.
       </h1>
-      <HeroSignature />
+      <SignedMark className="m-auto aspect-2400/890 w-[min(100%,86svh)] side:mr-[2%] side:w-[min(62%,64svh)]" />
       <div className="grid gap-3.5 sm:grid-cols-[1.5fr_1fr] sm:items-end sm:gap-10 side:grid-cols-[1.7fr_1fr] side:gap-[clamp(1.75rem,5vw,5.625rem)]">
         <p className="text-lead">
           I&apos;m Akrawin, a {person.role}.{" "}
