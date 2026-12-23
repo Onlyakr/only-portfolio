@@ -89,17 +89,20 @@ const ProjectViews = () => {
         ref={surface}
         className="relative mt-3 h-[calc(55vw+4rem)] bg-surface sm:h-auto sm:min-h-85 sm:flex-1 side:min-h-55"
       >
-        <TabsContent value="website" forceMount>
+        <TabsContent
+          value="website"
+          forceMount
+          className="data-[state=inactive]:hidden"
+        >
           {isLive ? (
             <iframe
               src={`${project.href}/?language=en`}
               title={`${project.name} website, live`}
               sandbox="allow-scripts allow-same-origin allow-popups allow-downloads"
               className="absolute inset-0 size-full"
-              hidden={view !== "website"}
             />
           ) : (
-            <PreviewVideo isShown={view === "website"} frame={frame} />
+            <PreviewVideo className={frame} />
           )}
         </TabsContent>
         {Object.entries(pictures).map(([name, images]) => (

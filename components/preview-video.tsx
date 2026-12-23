@@ -2,15 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { cn } from "@/lib/utils";
-
-type Props = {
-  isShown: boolean;
-  frame: string;
-};
-
 /** Plays only while it can be seen, and never by itself under reduced motion. */
-const PreviewVideo = ({ isShown, frame }: Props) => {
+const PreviewVideo = ({ className }: { className: string }) => {
   const video = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   // What the visitor last asked for, which wins over playing on sight.
@@ -41,7 +34,7 @@ const PreviewVideo = ({ isShown, frame }: Props) => {
   };
 
   return (
-    <div className={cn(frame, !isShown && "hidden")}>
+    <div className={className}>
       <video
         ref={video}
         src="/tarsomnia.mp4"
