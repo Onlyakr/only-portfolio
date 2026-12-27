@@ -1,0 +1,90 @@
+% The resume on the website. After an edit, run pnpm resume to write public/resume.pdf.
+% The version before this one is in resume/old.
+% Resume in LaTeX. Section style based on Jake's Resume (MIT): github.com/jakegut/resume
+\documentclass[a4paper,11pt]{article}
+
+% ---------- Packages ----------
+\usepackage[margin=17mm]{geometry}   % page margins
+\usepackage{titlesec}                % section heading style
+\usepackage{enumitem}                % bullet list spacing
+\usepackage{iftex}
+\usepackage[hidelinks]{hyperref}     % clickable links
+
+% Only for pdfLaTeX (the Overleaf default): keeps the PDF text readable by ATS
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+  \input{glyphtounicode}
+  \pdfgentounicode=1
+\fi
+
+% ---------- Style ----------
+\pagestyle{empty}                    % no page number
+\setlength{\parindent}{0pt}
+\raggedright
+\linespread{1.13}
+\hypersetup{pdftitle={Akrawin Datchanee, Full-stack Developer}, pdfauthor={Akrawin Datchanee}}
+
+\titleformat{\section}{\Large\scshape}{}{0pt}{}[\vspace{-1pt}\titlerule]
+\titlespacing*{\section}{0pt}{19pt}{9pt}
+\setlist[itemize]{leftmargin=16pt, itemsep=3pt, parsep=0pt, topsep=4pt}
+
+% \entry{bold left}{right}{second line left}{second line right}
+\newcommand{\entry}[4]{\textbf{#1}\hfill #2\\ #3\hfill #4\par}
+
+% ---------- Content ----------
+\begin{document}
+
+\begin{center}
+  {\Huge\bfseries Akrawin Datchanee}\\[6pt]
+  {\large Full-stack Developer}\\[6pt]
+  +66 98 283 7003 \textbar{}
+  \href{mailto:onlyakr2477@gmail.com}{onlyakr2477@gmail.com} \textbar{}
+  \href{https://akrawin.com}{akrawin.com} \textbar{}
+  \href{https://github.com/Onlyakr}{github.com/Onlyakr}
+\end{center}
+
+\section{Education}
+\entry{King Mongkut's Institute of Technology Ladkrabang}{2023 - Expected 2027}
+      {B.Eng. Computer Engineering, GPA 3.83}{Chumphon, Thailand}
+\vspace{8pt}
+\entry{King Mongkut's University of Technology North Bangkok}{Graduated 2023}
+      {Pre-Engineering in Electrical Engineering, GPA 3.10}{Bangkok, Thailand}
+
+\section{Experience}
+\entry{Full-stack Developer Intern}{Apr 2026 - Nov 2026}
+      {SCG Thung Song}{Nakhon Si Thammarat, Thailand}
+\begin{itemize}
+  \item Rebuilt a multi-company fleet booking system using Next.js and NestJS
+  \item Cut p95 response time for reads by 81\% in load tests by optimizing queries and API payloads
+  \item Built an AI assistant that finds and books cars by chat, using an LLM router, workflows and evals
+  \item Studied the existing system and clarified business rules with the team before rebuilding it
+\end{itemize}
+
+\section{Projects}
+\entry{TasteTrail}{2025}
+      {Restaurant reviews near campus, frontend in a team project}{}
+\begin{itemize}
+  \item Built reviews with ratings and photos so people know what a restaurant is like before they go
+  \item Added filters for category, rating and price to help people narrow down where to eat
+\end{itemize}
+\vspace{8pt}
+\entry{POS System}{2025}
+      {Point of sale for a bookstore, frontend in a team project}{}
+\begin{itemize}
+  \item Built the checkout flow for cashiers, from barcode scan to printed receipt
+  \item Gave managers one place to track sales, stock and promotions
+\end{itemize}
+\vspace{8pt}
+\entry{Tarsomnia}{2026}
+      {Mac app and website, personal project}{\href{https://tarsomnia.vercel.app}{tarsomnia.vercel.app}}
+\begin{itemize}
+  \item Released a free, open-source app that keeps a Mac awake while AI agents work
+\end{itemize}
+
+\section{Technical Skills}
+\textbf{Languages:} TypeScript, JavaScript, Python, SQL\\[3pt]
+\textbf{Frameworks and Libraries:} Next.js, React, NestJS, Express, FastAPI, LangChain, Tailwind CSS\\[3pt]
+\textbf{Databases and Tools:} PostgreSQL, SQL Server, Prisma, Docker, Git
+
+\end{document}

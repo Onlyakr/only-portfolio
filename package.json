@@ -11,7 +11,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write .",
     "check": "prettier --check . && eslint . && pnpm typecheck",
-    "resume": "node resume/build.mjs"
+    "resume": "tectonic --outdir public resume/resume.tex"
   },
   "dependencies": {
     "@radix-ui/react-tabs": "^1.2.6",

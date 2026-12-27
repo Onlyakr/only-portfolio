@@ -20,9 +20,9 @@ pnpm build    # production build
 | Words, links and jobs           | `lib/data.ts`                                               |
 | Colours, type sizes, spacing    | `app/globals.css` (see [the design system](docs/design.md)) |
 | The order or shape of a section | `app/page.tsx`                                              |
-| The resume                      | `resume/resume.html`, then `pnpm resume` to write the PDF   |
+| The resume                      | `resume/resume.tex`, then `pnpm resume` to write the PDF    |
 
-`pnpm resume` needs Google Chrome. Set `CHROME_PATH` if it is not in the usual place on a Mac.
+`pnpm resume` needs [Tectonic](https://tectonic-typesetting.github.io) (`brew install tectonic`). The previous resume is in `resume/old`.
 
 ## Good to know
 

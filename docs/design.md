@@ -59,4 +59,3 @@ Newsreader for names and statements, Hanken Grotesk for everything else.
 - An assistant that answers visitors: when I graduate, what I have built, how to reach me.
 - More projects as they are ready.
 - A short quote from a mentor at SCG, if one is willing.
-- A rewrite of the resume's words.

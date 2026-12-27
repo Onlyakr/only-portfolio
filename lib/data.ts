@@ -1,4 +1,4 @@
-// Every word about me on the site. The resume keeps its own copy in resume/resume.html.
+// Every word about me on the site. The resume keeps its own copy in resume/resume.tex.
 export const person = {
   name: "Akrawin Datchanee",
   role: "Full-stack Developer",
@@ -23,16 +23,16 @@ export const experience = {
   period: "Apr to Nov 2026",
   role: "Full-stack Developer Intern.",
   summary:
-    "I worked on a system for booking company cars, from gathering requirements to handing it over.",
+    "I rebuilt a system for booking company cars, after learning how the existing one worked and why.",
   work: [
     {
-      did: "Rebuilt the backend",
+      did: "Rebuilt the system",
       result:
-        "Moved from Express to NestJS, so it is easier to maintain and extend.",
+        "Moved the API from Express to NestJS and reworked the Next.js frontend.",
     },
     {
-      did: "Reworked the frontend",
-      result: "Smaller responses and steadier pages in Next.js.",
+      did: "Made it faster",
+      result: "Cut p95 response time for reads by 81% in load tests.",
     },
     {
       did: "Built an AI assistant",
@@ -41,10 +41,6 @@ export const experience = {
     {
       did: "Added access control",
       result: "Sign-in and roles, with data kept separate for each company.",
-    },
-    {
-      did: "Tested it under load",
-      result: "Found and fixed errors before the handover.",
     },
   ],
   tools: "Next.js, NestJS, Prisma, SQL Server, FastAPI, LangChain",
