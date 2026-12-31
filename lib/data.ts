@@ -51,7 +51,7 @@ export const project = {
   period: "Personal project, 2026",
   what: "A Mac app that keeps your Mac awake while AI agents work.",
   mine: "I made the app and its website with Swift, TypeScript and Three.js.",
-  href: "https://tarsomnia.vercel.app",
+  href: "https://tarsomnia.akrawin.com",
 };
 
 export const sections = [

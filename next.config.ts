@@ -8,7 +8,7 @@ const contentSecurityPolicy = [
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
-  "frame-src https://tarsomnia.vercel.app",
+  "frame-src https://tarsomnia.akrawin.com",
   "frame-ancestors 'none'",
   "object-src 'none'",
   "base-uri 'self'",
